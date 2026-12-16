@@ -10,7 +10,7 @@ credit in the fix's release notes if you'd like it.
   The Security workflow runs gitleaks on every push and pull request.
 - **If a secret is committed,** rotate it first (revoke it with whoever issued it), then remove it.
   Deleting it from the code doesn't remove it from git history.
-- **The files Claude follows are scanned.** `CLAUDE.md` and `.claude/` are checked for hidden
+- **The files agents follow are scanned.** `AGENTS.md`, `CLAUDE.md` and `.claude/` are checked for hidden
   characters, HTML comments, encoded payloads, download-and-run lines and unexpected hooks.
 - **Claude Code permissions** deny force-pushes, pushes to `main`, recursive force deletes and reading
   key or `.env` files, and ask before installing dependencies (`.claude/settings.json`).

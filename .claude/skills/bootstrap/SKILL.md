@@ -1,6 +1,6 @@
 ---
 name: bootstrap
-description: Use when a project made from this template has no code yet, or when the owner names the language or stack for a new project. Scaffolds the minimal project, makes scripts/check.sh pass, and fills in CLAUDE.md, permissions, CI and the first decision record.
+description: Use when a project made from this template has no code yet, or when the owner names the language or stack for a new project. Scaffolds the minimal project, makes scripts/check.sh pass, and fills in AGENTS.md, permissions, CI and the first decision record.
 ---
 
 # Bootstrapping a new project
@@ -37,9 +37,11 @@ Ask before installing anything globally. Package installs prompt for permission 
 or runs the wrong thing, replace the detection with the exact commands for this project, in the
 order format → lint → types → tests. Keep it failing fast (`set -e`).
 
-## 4. Fill in `CLAUDE.md` and the README
-- Replace every `<placeholder>` in `CLAUDE.md`: the project line, the stack, the run command and the
+## 4. Fill in `AGENTS.md` and the README
+- Replace every `<placeholder>` in `AGENTS.md`: the project line, the stack, the run command and the
   one-test command. Keep it short. Anything longer than a line belongs in a skill or in `.claude/rules/`.
+  `CLAUDE.md` only imports `AGENTS.md` (`@AGENTS.md`); leave it alone unless something applies to
+  Claude Code only.
 - If `README.md` is still the template's guide (it starts with `# claude-starter`), run
   `git mv README.md docs/TEMPLATE.md`. Then write a short project `README.md` with the project name,
   a one-line description, prerequisites, and the commands to install, run and check

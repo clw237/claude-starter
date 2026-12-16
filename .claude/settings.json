@@ -35,6 +35,7 @@
       "Bash(dotnet add *)",
       "Edit(./.claude/**)",
       "Edit(./CLAUDE.md)",
+      "Edit(./AGENTS.md)",
       "Edit(./.github/workflows/**)",
       "Edit(./.github/rulesets/**)",
       "Edit(./scripts/check_changelog.py)",

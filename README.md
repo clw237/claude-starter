@@ -31,7 +31,7 @@ are detected automatically, and anything else takes a few lines in `scripts/chec
    /bootstrap
    ```
    Claude scaffolds a minimal project, makes `bash scripts/check.sh` pass with a real test, and fills in
-   `CLAUDE.md`. It also moves this guide to `docs/TEMPLATE.md` and writes your project's own `README.md`.
+   `AGENTS.md`. It also moves this guide to `docs/TEMPLATE.md` and writes your project's own `README.md`.
 4. For every change after that:
    ```text
    /add-feature <what you want>
@@ -54,9 +54,9 @@ what each one does, why it's there, and where it's enforced.
 
 | Area | Practices |
 |---|---|
-| **How Claude works** | Lean `CLAUDE.md`. Skills and path-scoped rules that load only when needed. Three narrow subagents. Plan before code. Corrections update the rule in place. Fresh sessions over long ones |
+| **How Claude works** | Lean `AGENTS.md`, shared with Codex and opencode; `CLAUDE.md` imports it. Skills and path-scoped rules that load only when needed. Three narrow subagents. Plan before code. Corrections update the rule in place. Fresh sessions over long ones |
 | **Quality** | One check script for everyone. Test-first slices, few green commits, squash merges. Never loosen a check (coverage floors only go up). Format on edit. Check in the running app. Evidence-gated review. CI green on the merged head |
-| **Guardrails** | Committed permission rules. `main` ruleset kept as code. gitleaks secret scan. A scan of `CLAUDE.md` and `.claude/` for hidden or risky content. Fail-safe hooks. SHA-pinned actions with Dependabot. Pre-commit hooks |
+| **Guardrails** | Committed permission rules. `main` ruleset kept as code. gitleaks secret scan. A scan of `AGENTS.md`, `CLAUDE.md` and `.claude/` for hidden or risky content. Fail-safe hooks. SHA-pinned actions with Dependabot. Pre-commit hooks |
 | **Planning and issues** | Issues are the only work list. Status labels. Open questions with proposed answers. Definition of Ready and Done. Related issues grouped per pull request, with a size check |
 | **Documents and releases** | One design doc. Decision records. No status in prose. Enforced, well-formed changelog. Frozen released sections. Releases only on request |
 
@@ -79,7 +79,8 @@ flowchart LR
 
 | Path | Purpose | When it loads |
 |---|---|---|
-| [`CLAUDE.md`](CLAUDE.md) | Project memory: what this is, the commands, the rules that always apply | Every turn, so it stays short |
+| [`AGENTS.md`](AGENTS.md) | Project memory for any agent (Claude Code, Codex, opencode): what this is, the commands, the rules that always apply | Every turn, so it stays short |
+| [`CLAUDE.md`](CLAUDE.md) | Imports `AGENTS.md` (`@AGENTS.md`) and adds what only Claude Code uses: skills, rules, subagents | Every turn |
 | [`.claude/rules/`](.claude/rules) | Coding style, security, testing (testing is scoped to test files with `paths:`) | Automatically, by path |
 | [`.claude/skills/bootstrap`](.claude/skills/bootstrap/SKILL.md) | Choose a stack, scaffold it, wire up the check, fill in the placeholders | `/bootstrap` |
 | [`.claude/skills/add-feature`](.claude/skills/add-feature/SKILL.md) | Plan, branch, test first, check, review, pull request | `/add-feature` |
@@ -97,7 +98,7 @@ flowchart LR
 | [`docs/claude-code-cheatsheet.md`](docs/claude-code-cheatsheet.md) | Shortcuts, commands and habits that save tokens | |
 | [`docs/PRACTICES.md`](docs/PRACTICES.md) | Every practice: what it does, why, and where it's enforced | |
 | [`scripts/check_changelog.py`](scripts/check_changelog.py) | Fails a pull request (and prompts Claude at stop) when code changes without a changelog line | CI, Stop hook |
-| [`scripts/scan_agent_files.py`](scripts/scan_agent_files.py) | Scans `CLAUDE.md` and `.claude/` for hidden characters, payloads, risky settings and foreign hooks | Security workflow |
+| [`scripts/scan_agent_files.py`](scripts/scan_agent_files.py) | Scans `AGENTS.md`, `CLAUDE.md` and `.claude/` for hidden characters, payloads, risky settings and foreign hooks | Security workflow |
 | [`.github/workflows/`](.github/workflows) | `ci.yml` (check, guardrail tests, changelog) and `security.yml` (gitleaks, agent-file scan) | Every push and pull request |
 | [`.github/rulesets/main.json`](.github/rulesets) | Branch protection for `main` as code: pull requests only, required checks, up-to-date branches | Imported once |
 | [`.github/`](.github) | Dependabot, issue forms (Depends on / Open questions / Decided / Done when), pull request template with checklist | |
@@ -113,7 +114,7 @@ Personal overrides that stay out of git go in `CLAUDE.local.md` and `.claude/set
 - **Permissions:** add your test and lint commands to `permissions.allow` in `.claude/settings.json` so Claude stops asking about them.
 - **Conventions:** put language-specific conventions in `.claude/rules/<language>.md` with a `paths:` scope.
 - **Workflows:** add a skill under `.claude/skills/<name>/SKILL.md` once the same process has come up twice.
-- **Corrections:** when you correct Claude and it should stick, have it edit `CLAUDE.md`, the rule or the skill in place.
+- **Corrections:** when you correct Claude and it should stick, have it edit `AGENTS.md`, the rule or the skill in place.
 
 ## Principles
 

@@ -44,6 +44,9 @@ RISKY_SETTINGS = (
     "ANTHROPIC_BASE_URL",
     "bypassPermissions",
 )
+# Sandbox settings that let commands run without a prompt or outside the sandbox.
+# allowUnsandboxedCommands defaults to true, so it must be set to false explicitly.
+SANDBOX_ESCAPES = ("autoAllowBashIfSandboxed",)
 BROAD_ALLOW = re.compile(
     r"^(Bash|Read|Edit|Write|WebFetch)(\(\*\))?$|^Bash\((curl|wget|ssh|scp|nc)\b"
 )
@@ -105,6 +108,10 @@ def scan_settings(rel: str, text: str) -> list[Finding]:
         settings = json.loads(text)
     except json.JSONDecodeError as exc:
         return [*found, Finding(rel, exc.lineno, "not valid JSON")]
+    if not isinstance(settings, dict):
+        return [*found, Finding(rel, 0, "settings must be a JSON object")]
+    if rel == ".claude/settings.json":
+        found += sandbox_findings(rel, settings.get("sandbox"))
     for rule in settings.get("permissions", {}).get("allow", []):
         if BROAD_ALLOW.search(rule):
             found.append(Finding(rel, 0, f"broad allow rule: {rule}"))
@@ -124,6 +131,21 @@ def scan_settings(rel: str, text: str) -> list[Finding]:
             if not HOOK_COMMAND.match(command):
                 message = f"hook doesn't run a script from .claude/hooks/ or scripts/: {command}"
                 found.append(Finding(rel, 0, message))
+    return found
+
+
+def sandbox_findings(rel: str, sandbox: object) -> list[Finding]:
+    """The project's Bash sandbox must stay on, with no way round it (decision 0007)."""
+    if not isinstance(sandbox, dict) or sandbox.get("enabled") is not True:
+        return [Finding(rel, 0, "the Bash sandbox isn't enabled (sandbox.enabled)")]
+    found = []
+    if sandbox.get("allowUnsandboxedCommands") is not False:
+        found.append(Finding(rel, 0, "sandbox escape hatch: allowUnsandboxedCommands isn't false"))
+    for key in SANDBOX_ESCAPES:
+        if sandbox.get(key) not in (None, False):
+            found.append(Finding(rel, 0, f"sandbox escape hatch: {key}"))
+    if sandbox.get("excludedCommands"):
+        found.append(Finding(rel, 0, "sandbox escape hatch: excludedCommands"))
     return found
 
 

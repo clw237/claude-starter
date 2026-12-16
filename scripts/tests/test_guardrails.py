@@ -93,7 +93,9 @@ class AgentFileScan(unittest.TestCase):
 
     def test_template_hooks_are_allowed(self) -> None:
         settings = (
-            '{"hooks": {"PostToolUse": [{"hooks": [{"type": "command", "command": '
+            '{"sandbox": {"enabled": true, "allowUnsandboxedCommands": false},'
+            ' "hooks": {"PostToolUse": [{"hooks": '
+            '[{"type": "command", "command": '
             '"bash \\"$CLAUDE_PROJECT_DIR/.claude/hooks/format.sh\\""}]}]}}'
         )
         self.assertEqual(scan.scan_settings(".claude/settings.json", settings), [])
@@ -108,6 +110,55 @@ class AgentFileScan(unittest.TestCase):
                 "s/settings.json", '{"permissions": {"allow": ["Bash"]}}'
             )
         )
+
+    def test_enabled_sandbox_is_clean(self) -> None:
+        settings = '{"sandbox": {"enabled": true, "allowUnsandboxedCommands": false}}'
+        self.assertEqual(scan.scan_settings(".claude/settings.json", settings), [])
+
+    def test_unsandboxed_retry_left_at_default_is_found(self) -> None:
+        settings = '{"sandbox": {"enabled": true}}'
+        found = scan.scan_settings(".claude/settings.json", settings)
+        self.assertIn("allowUnsandboxedCommands", " ".join(f.message for f in found))
+
+    def test_missing_sandbox_is_found(self) -> None:
+        found = scan.scan_settings(".claude/settings.json", "{}")
+        self.assertIn("sandbox isn't enabled", " ".join(f.message for f in found))
+
+    def test_disabled_sandbox_is_found(self) -> None:
+        settings = '{"sandbox": {"enabled": false}}'
+        found = scan.scan_settings(".claude/settings.json", settings)
+        self.assertIn("sandbox isn't enabled", " ".join(f.message for f in found))
+
+    def test_sandbox_escape_hatches_are_found(self) -> None:
+        settings = (
+            '{"sandbox": {"enabled": true, "autoAllowBashIfSandboxed": true,'
+            ' "allowUnsandboxedCommands": true, "excludedCommands": ["docker"]}}'
+        )
+        messages = " ".join(
+            f.message for f in scan.scan_settings(".claude/settings.json", settings)
+        )
+        for key in (
+            "autoAllowBashIfSandboxed",
+            "allowUnsandboxedCommands",
+            "excludedCommands",
+        ):
+            self.assertIn(key, messages)
+
+    def test_non_boolean_escape_hatch_is_found(self) -> None:
+        settings = '{"sandbox": {"enabled": true, "allowUnsandboxedCommands": 1}}'
+        found = scan.scan_settings(".claude/settings.json", settings)
+        self.assertIn("allowUnsandboxedCommands", " ".join(f.message for f in found))
+
+    def test_non_object_sandbox_is_found(self) -> None:
+        found = scan.scan_settings(".claude/settings.json", '{"sandbox": "yes"}')
+        self.assertIn("sandbox isn't enabled", " ".join(f.message for f in found))
+
+    def test_non_object_settings_are_found(self) -> None:
+        found = scan.scan_settings(".claude/settings.json", "[]")
+        self.assertIn("must be a JSON object", " ".join(f.message for f in found))
+
+    def test_other_settings_files_need_no_sandbox(self) -> None:
+        self.assertEqual(scan.scan_settings(".claude/agents/settings.json", "{}"), [])
 
     def test_agents_md_and_claude_md_are_both_scanned(self) -> None:
         with tempfile.TemporaryDirectory() as folder:

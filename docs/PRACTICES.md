@@ -42,7 +42,9 @@ Several ideas are adapted from [affaan-m/ECC](https://github.com/affaan-m/ECC) (
 
 | Practice | What it does | Why | Where |
 |---|---|---|---|
-| **Permission rules** | Deny force-push, pushes to `main`, `rm -rf`, reading `.env` and keys. Ask before installs and pushes | Rules in prose are requests. Permissions stop the action before it happens | `.claude/settings.json`, decision 0002 |
+| **Bash sandbox** | Commands Claude runs write only inside the project, can't read `.env` files, and reach only allowlisted hosts. The scan fails if it's turned off or loosened | Least agency: the OS enforces the limit, so a misled agent or a cleverly spelled command can't get past it | `.claude/settings.json`, `SECURITY.md`, decision 0007 |
+| **Permission rules** | Deny force-push, pushes to `main`, `rm -rf`, reading `.env` and keys. Ask before installs and pushes | Rules in prose are requests. Permissions stop the action before it happens. They match patterns, so they're a second layer behind the sandbox | `.claude/settings.json`, decision 0002 |
+| **No production credentials** | Agents hold development or test credentials only; deploys, data deletion and destructive migrations are the owner's | An agent once deleted a production database during a code freeze. An instruction isn't a control; not having the credential is | `AGENTS.md`, `SECURITY.md` |
 | **`main` ruleset as code** | Pull requests only, required CI, up-to-date branches, resolved threads | The server-side gate that holds even if local rules are bypassed. Versioned so it's reviewed like code | `.github/rulesets/` |
 | **Secret scan** | gitleaks scans every push and pull request | A leaked key has to be rotated, and history keeps it forever | `security.yml`, `SECURITY.md` |
 | **Agent files are supply chain** | Scans `AGENTS.md`, `CLAUDE.md` and `.claude/` for hidden Unicode, HTML comments, encoded payloads, download-and-run lines, broad permissions and foreign hooks | Agents follow these files. A hidden instruction changes what it does without a reviewer noticing | `scripts/scan_agent_files.py`, decision 0003 |
@@ -83,4 +85,9 @@ After creating a repository from this template (bootstrap reminds you):
 2. **Create the labels:** `needs-decision`, `blocked`, `ready`, `backlog` (`bug` and `enhancement` exist by default).
 3. **Turn on security features:** Settings → Code security → secret scanning, push protection,
    Dependabot alerts and private vulnerability reporting.
-4. *(Optional)* **Install pre-commit:** `uvx pre-commit install` (or `pipx run pre-commit install`).
+4. **Make sure the sandbox can run** on each machine that runs Claude Code: on Linux and WSL2 install
+   `bubblewrap` and `socat` (`sudo apt-get install bubblewrap socat`); macOS needs nothing; on Windows
+   use WSL2. Without them Claude Code runs commands unsandboxed, so also set
+   `"sandbox": {"failIfUnavailable": true}` in your user settings (`~/.claude/settings.json`) to make
+   it refuse to start instead. `/status` shows whether the sandbox is running.
+5. *(Optional)* **Install pre-commit:** `uvx pre-commit install` (or `pipx run pre-commit install`).

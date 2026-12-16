@@ -27,6 +27,8 @@ this file through `CLAUDE.md`, which adds the parts only Claude Code uses.
 - Never guess an API, a flag or a fact. Read the code or docs, or ask.
 - Tests never call the real network. Use fakes and fixtures.
 - Keep secrets out of git (`.env` is ignored; `.env.example` lists the names). Never read `.env`.
+- Agents get development or test credentials only, never production ones. Deploying, deleting data
+  and destructive migrations are the owner's to run, even when a command for them exists.
 - Never edit a released `CHANGELOG.md` section. Tag a release only when the owner asks (`RELEASING.md`).
 - Never commit to `main` or force-push. Work on a branch and open a pull request. The owner may waive this for a throwaway or timed project.
 - When the owner corrects you and the correction should stick, update the existing text in place

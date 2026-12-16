@@ -92,6 +92,15 @@
       "Bash(nc *)"
     ]
   },
+  "sandbox": {
+    "enabled": true,
+    "filesystem": {
+      "denyRead": ["./.env", "./.env.local", "./.env.development", "./.env.production", "./.env.test"]
+    },
+    "network": {
+      "allowedDomains": ["github.com", "*.github.com"]
+    }
+  },
   "hooks": {
     "PostToolUse": [
       {

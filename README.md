@@ -45,7 +45,9 @@ are detected automatically, and anything else takes a few lines in `scripts/chec
 
 **Requirements:** [Claude Code](https://code.claude.com/docs), git, bash (on Windows, Git Bash, which
 Claude Code uses there), Python 3 for the guardrail scripts (standard library only), and your
-language's toolchain. [`jq`](https://jqlang.org/) is optional.
+language's toolchain. [`jq`](https://jqlang.org/) is optional. Claude Code's Bash sandbox is on by
+default: on Linux and WSL2 it needs `bubblewrap` and `socat`
+([one-time setup](docs/PRACTICES.md#one-time-setup)).
 
 ## Practices at a glance
 
@@ -56,7 +58,7 @@ what each one does, why it's there, and where it's enforced.
 |---|---|
 | **How Claude works** | Lean `AGENTS.md`, shared with Codex and opencode; `CLAUDE.md` imports it. Skills and path-scoped rules that load only when needed. Three narrow subagents. Plan before code. Corrections update the rule in place. Fresh sessions over long ones |
 | **Quality** | One check script for everyone. Test-first slices, few green commits, squash merges. Never loosen a check (coverage floors only go up). Format on edit. Check in the running app. Evidence-gated review. CI green on the merged head |
-| **Guardrails** | Committed permission rules. `main` ruleset kept as code. gitleaks secret scan. A scan of `AGENTS.md`, `CLAUDE.md` and `.claude/` for hidden or risky content. Fail-safe hooks. SHA-pinned actions with Dependabot. Pre-commit hooks |
+| **Guardrails** | Bash sandbox on by default. Committed permission rules. No production credentials for agents. `main` ruleset kept as code. gitleaks secret scan. A scan of `AGENTS.md`, `CLAUDE.md` and `.claude/` for hidden or risky content. Fail-safe hooks. SHA-pinned actions with Dependabot. Pre-commit hooks |
 | **Planning and issues** | Issues are the only work list. Status labels. Open questions with proposed answers. Definition of Ready and Done. Related issues grouped per pull request, with a size check |
 | **Documents and releases** | One design doc. Decision records. No status in prose. Enforced, well-formed changelog. Frozen released sections. Releases only on request |
 

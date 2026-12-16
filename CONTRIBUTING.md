@@ -1,6 +1,6 @@
 # Contributing
 
-Most changes here are made by Claude Code sessions for the owner. The same rules are in `CLAUDE.md`
+Most changes here are made by Claude Code sessions for the owner. The same rules are in `AGENTS.md`
 and the skills under `.claude/skills/`. This file is the human-readable overview. `docs/PRACTICES.md`
 explains why each practice exists.
 
@@ -100,7 +100,9 @@ before calling it ready. When one pull request merges, re-check the other open o
   changed and why. Optional trailer lines: `Changelog: none` when nothing visible changed.
 
 ## Working with Claude Code
-- Keep `CLAUDE.md` short. Detail belongs in skills (loaded on demand) and `.claude/rules/` (scoped by path).
+- Keep `AGENTS.md` short: it holds the commands and rules every agent (Claude Code, Codex, opencode)
+  reads. `CLAUDE.md` imports it (`@AGENTS.md`) and adds only what is Claude Code's alone. Detail
+  belongs in skills (loaded on demand) and `.claude/rules/` (scoped by path).
 - Use plan mode (Shift+Tab) for anything non-trivial, and approve the plan before any edits.
 - Start a fresh session (the `handoff` skill) instead of dragging a long one into unrelated work.
 - Read every line Claude writes before it's merged. If you can't explain it, ask Claude to explain or simplify it.

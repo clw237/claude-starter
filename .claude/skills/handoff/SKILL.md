@@ -18,14 +18,14 @@ cheaper and more reliable. Claude judges the timing. The owner may also ask.
 
 ## 2. Make sure nothing lives only in this session
 - Code is committed and pushed. The pull request says what's done and what's left.
-- Decisions are recorded where they belong: `CLAUDE.md`, a skill, `.claude/rules/`, `docs/decisions/`, or an issue.
+- Decisions are recorded where they belong: `AGENTS.md`, a skill, `.claude/rules/`, `docs/decisions/`, or an issue.
 
 ## 3. Write the kickoff prompt
 Keep it short and standalone, and point at files rather than repeating them. No secrets.
 
 ```text
 Goal: <one or two sentences>.
-Start by: reading CLAUDE.md, loading <skill>, then <first concrete step>.
+Start by: reading AGENTS.md, loading <skill>, then <first concrete step>.
 State: <branch / pull request / issue numbers, and what's left on each>.
 Decided (recorded in <file>): <one line each>.
 Open questions: <one line each, or "none">.

@@ -12,12 +12,13 @@ Several ideas are adapted from [affaan-m/ECC](https://github.com/affaan-m/ECC) (
 
 | Practice | What it does | Why | Where |
 |---|---|---|---|
-| **Lean memory** | `CLAUDE.md` holds only the commands and the rules that always apply | It's re-read every turn, so every line costs tokens and dilutes attention | `CLAUDE.md` |
+| **Lean memory** | `AGENTS.md` holds only the commands and the rules that always apply | It's re-read every turn, so every line costs tokens and dilutes attention | `AGENTS.md` |
+| **One memory for every agent** | `AGENTS.md` is the shared instructions file; `CLAUDE.md` imports it with `@AGENTS.md` and adds only Claude Code's skills, rules and subagents | Codex, opencode and Claude Code follow the same rules from one file, with no symlink and no copy to drift | `AGENTS.md`, `CLAUDE.md`, decision 0006 |
 | **Skills on demand** | Workflows (bootstrap, add-feature, log-issue, code-challenge, handoff) live in skills | Only a one-line description loads until a skill is used | `.claude/skills/` |
 | **Rules scoped by path** | Coding style, security, testing. Testing rules load only when test files are touched | Detail without paying for it on every turn | `.claude/rules/` |
 | **Few, scoped subagents** | `planner` and `code-reviewer` are read-only; `build-fixer` can only fix a red check | Narrow tools give focused results. Each agent description costs context, so there are only three | `.claude/agents/` |
-| **Plan before code** | Anything beyond a one-file change gets a short plan the owner approves | A five-line plan is cheaper than a wrong implementation and its undo | `CLAUDE.md`, `add-feature` |
-| **Corrections stick** | When the owner corrects Claude, the existing rule, skill or doc is updated in place | The same correction never has to be given twice, and there's never two versions of a rule | `CLAUDE.md` |
+| **Plan before code** | Anything beyond a one-file change gets a short plan the owner approves | A five-line plan is cheaper than a wrong implementation and its undo | `AGENTS.md`, `add-feature` |
+| **Corrections stick** | When the owner corrects Claude, the existing rule, skill or doc is updated in place | The same correction never has to be given twice, and there's never two versions of a rule | `AGENTS.md` |
 | **Fresh sessions** | Start a new session from a short prompt after merges, topic switches, compactions or breaks | Long sessions re-read everything each turn and get less sharp after compaction | `handoff` skill |
 
 ## 2. Quality
@@ -27,7 +28,7 @@ Several ideas are adapted from [affaan-m/ECC](https://github.com/affaan-m/ECC) (
 | **One definition of done** | `scripts/check.sh` runs format, lint, types and tests | Claude, you and CI agree on what "done" means. Nobody guesses commands | `scripts/check.sh`, `ci.yml` |
 | **Test first, small slices** | Write a failing test, make it pass, run the check. Commit once per reviewable unit | Every slice is checked, while history stays short: a commit per red-green cycle buried the real changes | `add-feature`, `.claude/rules/testing.md` |
 | **Few commits, squash merges** | The changelog line and review fixes go in the commit they belong to (folded before the first push). Pull requests squash-merge | `main` reads as one commit per change, and branch history shows units of work, not keystrokes | `add-feature` §5, `CONTRIBUTING.md`, the ruleset, decision 0005 |
-| **Never loosen a check** | No skipped tests or weakened rules. Coverage floors only go up and ignore lists only shrink | Under pressure, an agent will "fix" a red build by weakening the check | `CLAUDE.md`, `build-fixer` |
+| **Never loosen a check** | No skipped tests or weakened rules. Coverage floors only go up and ignore lists only shrink | Under pressure, an agent will "fix" a red build by weakening the check | `AGENTS.md`, `build-fixer` |
 | **Format on edit** | A hook formats each file right after Claude edits it | Formatting noise never reaches review or CI | `.claude/hooks/format.sh` |
 | **Check in the running app** | Exercise the change the way a user would before the pull request | Passing tests don't prove the feature works end to end | `add-feature` §4, pull request checklist |
 | **Evidence-gated review** | The reviewer reports only findings with a cited line and a concrete failure | Noisy reviews get ignored, and inflated severity erodes trust | `.claude/agents/code-reviewer.md` |
@@ -44,7 +45,7 @@ Several ideas are adapted from [affaan-m/ECC](https://github.com/affaan-m/ECC) (
 | **Permission rules** | Deny force-push, pushes to `main`, `rm -rf`, reading `.env` and keys. Ask before installs and pushes | Rules in prose are requests. Permissions stop the action before it happens | `.claude/settings.json`, decision 0002 |
 | **`main` ruleset as code** | Pull requests only, required CI, up-to-date branches, resolved threads | The server-side gate that holds even if local rules are bypassed. Versioned so it's reviewed like code | `.github/rulesets/` |
 | **Secret scan** | gitleaks scans every push and pull request | A leaked key has to be rotated, and history keeps it forever | `security.yml`, `SECURITY.md` |
-| **Agent files are supply chain** | Scans `CLAUDE.md` and `.claude/` for hidden Unicode, HTML comments, encoded payloads, download-and-run lines, broad permissions and foreign hooks | Claude follows these files. A hidden instruction changes what it does without a reviewer noticing | `scripts/scan_agent_files.py`, decision 0003 |
+| **Agent files are supply chain** | Scans `AGENTS.md`, `CLAUDE.md` and `.claude/` for hidden Unicode, HTML comments, encoded payloads, download-and-run lines, broad permissions and foreign hooks | Agents follow these files. A hidden instruction changes what it does without a reviewer noticing | `scripts/scan_agent_files.py`, decision 0003 |
 | **Fail-safe hooks** | Hooks never block a session on error (`\|\| exit 0`), and only run scripts inside the repository | A broken or malicious hook shouldn't be able to stop or hijack work | `.claude/settings.json` |
 | **Pinned actions and Dependabot** | Every GitHub Action is pinned to a commit SHA, and Dependabot proposes updates weekly | A moved tag can't swap in different code, and pins don't go stale | `.github/workflows/`, `dependabot.yml` |
 | **Pre-commit hooks** | Whitespace, syntax, merge markers, large files and private keys, checked before each commit | Cheap mistakes are caught before they cost a CI run | `.pre-commit-config.yaml` |
@@ -73,7 +74,7 @@ Several ideas are adapted from [affaan-m/ECC](https://github.com/affaan-m/ECC) (
 | Practice | What it does | Why | Where |
 |---|---|---|---|
 | **Enforced changelog** | Code changes need a line under `[Unreleased]` or a `Changelog: none` commit line. Headings are checked for repeats and order | Release notes write themselves, and merges don't leave the changelog in a mess | `scripts/check_changelog.py`, CI, Stop hook |
-| **Released sections are frozen** | Never edit a released `CHANGELOG.md` section, and never move a tag | Release notes have to match what was released | `RELEASING.md`, `CLAUDE.md` |
+| **Released sections are frozen** | Never edit a released `CHANGELOG.md` section, and never move a tag | Release notes have to match what was released | `RELEASING.md`, `AGENTS.md` |
 | **Releases on request** | A release pull request, then a tag and GitHub release, only when the owner asks | Releasing is the owner's decision, not the agent's | `RELEASING.md` |
 
 ## One-time setup

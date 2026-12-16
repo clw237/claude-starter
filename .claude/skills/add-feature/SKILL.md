@@ -36,7 +36,7 @@ and put the issue numbers in the pull request title.
 - Don't let tests touch the network. Use fakes and fixtures.
 
 ## 4. Check it for real
-- Run the app (the run command in `CLAUDE.md`) and exercise the change the way a user would: the
+- Run the app (the run command in `AGENTS.md`) and exercise the change the way a user would: the
   command, the page, the API call. Note what you checked for the pull request's "How it was tested".
 - Run the `code-reviewer` subagent (or `/code-review`) on the branch diff, with each issue's "Done
   when" pasted into its prompt, and fix what it finds. A `Review: incomplete` result isn't a review:

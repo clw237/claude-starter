@@ -10,7 +10,7 @@ explaining the setup.
 2. Fill in the `<placeholders>` in the prompt below and paste the challenge text at the end.
 3. Skim `.claude/skills/code-challenge/SKILL.md` beforehand so you know the phases.
 
-**Given a starter repository instead?** Skip the template. Copy `.claude/`, `CLAUDE.md` and
+**Given a starter repository instead?** Skip the template. Copy `.claude/`, `AGENTS.md`, `CLAUDE.md` and
 `scripts/check.sh` into the repository you were given, and change the "State" line to
 "existing repository provided by the interviewer".
 
@@ -22,7 +22,7 @@ the code, and I'm encouraged to use AI. I want a working, tested, explainable so
 feature-complete one.
 
 Start by:
-1. Reading CLAUDE.md and loading the code-challenge skill. Follow it phase by phase.
+1. Reading AGENTS.md and loading the code-challenge skill. Follow it phase by phase.
 2. Restating the problem and listing inputs, outputs, edge cases and questions for the interviewer
    (each with the assumption you'll use if it goes unanswered). Wait for my answers.
 3. Recommending a language (I'm strongest in <your languages>) with one alternative.

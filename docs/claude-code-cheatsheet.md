@@ -27,7 +27,7 @@
 - **Be specific.** "Fix the off-by-one in `pager.py:42`" beats "something's wrong with paging".
   Name files with `@` so Claude doesn't search for them.
 - **Narrow test runs** while iterating (one file or one test). Run the full check before each commit.
-- **Keep `CLAUDE.md` lean.** It loads every turn. Skills load only when used, and path-scoped rules
+- **Keep `AGENTS.md` and `CLAUDE.md` lean.** Both load every turn (`CLAUDE.md` imports `AGENTS.md`). Skills load only when used, and path-scoped rules
   only when matching files are touched.
 - **Use subagents sparingly.** They keep noisy output out of your context but start cold. They're worth it for
   broad searches and reviews, not for small lookups.
@@ -37,4 +37,4 @@
 ## When it goes wrong
 - Claude is looping on a failure: **Esc**, then ask it to stop and explain the root cause before changing anything.
 - Wrong direction: **Esc Esc** to rewind rather than arguing forward.
-- Repeating the same correction: put it in `CLAUDE.md`, a rule or a skill, so it sticks.
+- Repeating the same correction: put it in `AGENTS.md`, a rule or a skill, so it sticks.

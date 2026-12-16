@@ -1,6 +1,6 @@
 name: Security
 
-# A secret scan and a scan of the files Claude follows. Kept out of the required checks so a new
+# A secret scan and a scan of the files agents follow. Kept out of the required checks so a new
 # finding doesn't block unrelated work; it runs weekly too. Bootstrap adds a dependency audit for
 # the project's language (pip-audit, npm audit, cargo audit, govulncheck...).
 on:
@@ -38,6 +38,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # CLAUDE.md and .claude/ are instructions Claude follows: check them for hidden characters,
+      # AGENTS.md, CLAUDE.md and .claude/ are instructions agents follow: check them for hidden characters,
       # HTML comments, encoded payloads, download-and-run lines and unexpected hooks (decision 0003).
       - run: python3 scripts/scan_agent_files.py

@@ -93,7 +93,8 @@ class AgentFileScan(unittest.TestCase):
 
     def test_template_hooks_are_allowed(self) -> None:
         settings = (
-            '{"sandbox": {"enabled": true}, "hooks": {"PostToolUse": [{"hooks": '
+            '{"sandbox": {"enabled": true, "allowUnsandboxedCommands": false},'
+            ' "hooks": {"PostToolUse": [{"hooks": '
             '[{"type": "command", "command": '
             '"bash \\"$CLAUDE_PROJECT_DIR/.claude/hooks/format.sh\\""}]}]}}'
         )
@@ -111,8 +112,13 @@ class AgentFileScan(unittest.TestCase):
         )
 
     def test_enabled_sandbox_is_clean(self) -> None:
-        settings = '{"sandbox": {"enabled": true}}'
+        settings = '{"sandbox": {"enabled": true, "allowUnsandboxedCommands": false}}'
         self.assertEqual(scan.scan_settings(".claude/settings.json", settings), [])
+
+    def test_unsandboxed_retry_left_at_default_is_found(self) -> None:
+        settings = '{"sandbox": {"enabled": true}}'
+        found = scan.scan_settings(".claude/settings.json", settings)
+        self.assertIn("allowUnsandboxedCommands", " ".join(f.message for f in found))
 
     def test_missing_sandbox_is_found(self) -> None:
         found = scan.scan_settings(".claude/settings.json", "{}")

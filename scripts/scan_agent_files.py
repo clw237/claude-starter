@@ -45,7 +45,8 @@ RISKY_SETTINGS = (
     "bypassPermissions",
 )
 # Sandbox settings that let commands run without a prompt or outside the sandbox.
-SANDBOX_ESCAPES = ("autoAllowBashIfSandboxed", "allowUnsandboxedCommands")
+# allowUnsandboxedCommands defaults to true, so it must be set to false explicitly.
+SANDBOX_ESCAPES = ("autoAllowBashIfSandboxed",)
 BROAD_ALLOW = re.compile(
     r"^(Bash|Read|Edit|Write|WebFetch)(\(\*\))?$|^Bash\((curl|wget|ssh|scp|nc)\b"
 )
@@ -138,6 +139,8 @@ def sandbox_findings(rel: str, sandbox: object) -> list[Finding]:
     if not isinstance(sandbox, dict) or sandbox.get("enabled") is not True:
         return [Finding(rel, 0, "the Bash sandbox isn't enabled (sandbox.enabled)")]
     found = []
+    if sandbox.get("allowUnsandboxedCommands") is not False:
+        found.append(Finding(rel, 0, "sandbox escape hatch: allowUnsandboxedCommands isn't false"))
     for key in SANDBOX_ESCAPES:
         if sandbox.get(key) not in (None, False):
             found.append(Finding(rel, 0, f"sandbox escape hatch: {key}"))

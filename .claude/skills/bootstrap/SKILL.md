@@ -57,8 +57,8 @@ In `.claude/settings.json`, add the stack's read-only and test commands to `perm
 Add the stack's package registries to `sandbox.network.allowedDomains`, listing a domain and its
 subdomains separately when both are needed (`pypi.org`, `files.pythonhosted.org`; `registry.npmjs.org`;
 `proxy.golang.org`, `sum.golang.org`; `crates.io`, `static.crates.io`, `index.crates.io`; and so on).
-Never turn the sandbox off or add escape hatches (`excludedCommands`, `allowUnsandboxedCommands`,
-`autoAllowBashIfSandboxed`): the agent-file scan fails on them (decision 0007).
+Never turn the sandbox off, set `allowUnsandboxedCommands` to anything but `false`, or add
+`excludedCommands` or `autoAllowBashIfSandboxed`: the agent-file scan fails on them (decision 0007).
 
 ## 6. CI, security and decisions (full mode)
 - `.github/workflows/ci.yml` runs `scripts/check.sh`. Add the setup step for the language (commented

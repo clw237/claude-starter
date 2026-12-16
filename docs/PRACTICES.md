@@ -42,7 +42,7 @@ Several ideas are adapted from [affaan-m/ECC](https://github.com/affaan-m/ECC) (
 
 | Practice | What it does | Why | Where |
 |---|---|---|---|
-| **Bash sandbox** | Commands Claude runs write only inside the project, can't read `.env` files, and reach only allowlisted hosts. The scan fails if it's turned off or loosened | Least agency: the OS enforces the limit, so a misled agent or a cleverly spelled command can't get past it | `.claude/settings.json`, `SECURITY.md`, decision 0007 |
+| **Bash sandbox** | Commands Claude runs write only inside the project, can't read `.env` files, can't retry outside the sandbox, and reach only allowlisted hosts without asking. The scan fails if it's turned off or loosened | Least agency: the OS enforces the limit, so a misled agent or a cleverly spelled command can't get past it | `.claude/settings.json`, `SECURITY.md`, decision 0007 |
 | **Permission rules** | Deny force-push, pushes to `main`, `rm -rf`, reading `.env` and keys. Ask before installs and pushes | Rules in prose are requests. Permissions stop the action before it happens. They match patterns, so they're a second layer behind the sandbox | `.claude/settings.json`, decision 0002 |
 | **No production credentials** | Agents hold development or test credentials only; deploys, data deletion and destructive migrations are the owner's | An agent once deleted a production database during a code freeze. An instruction isn't a control; not having the credential is | `AGENTS.md`, `SECURITY.md` |
 | **`main` ruleset as code** | Pull requests only, required CI, up-to-date branches, resolved threads | The server-side gate that holds even if local rules are bypassed. Versioned so it's reviewed like code | `.github/rulesets/` |
@@ -89,5 +89,6 @@ After creating a repository from this template (bootstrap reminds you):
    `bubblewrap` and `socat` (`sudo apt-get install bubblewrap socat`); macOS needs nothing; on Windows
    use WSL2. Without them Claude Code runs commands unsandboxed, so also set
    `"sandbox": {"failIfUnavailable": true}` in your user settings (`~/.claude/settings.json`) to make
-   it refuse to start instead. `/status` shows whether the sandbox is running.
+   it refuse to start instead. `/sandbox` shows the active mode, and `/status` shows a "Sandbox not
+   running" line with the reason when it isn't running.
 5. *(Optional)* **Install pre-commit:** `uvx pre-commit install` (or `pipx run pre-commit install`).

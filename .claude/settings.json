@@ -94,6 +94,7 @@
   },
   "sandbox": {
     "enabled": true,
+    "allowUnsandboxedCommands": false,
     "filesystem": {
       "denyRead": ["./.env", "./.env.local", "./.env.development", "./.env.production", "./.env.test"]
     },

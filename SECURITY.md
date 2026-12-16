@@ -14,9 +14,10 @@ credit in the fix's release notes if you'd like it.
   characters, HTML comments, encoded payloads, download-and-run lines and unexpected hooks.
 - **Claude Code's Bash sandbox is on** (`sandbox` in `.claude/settings.json`). Commands Claude runs
   can write only inside the project, can't read the `.env` files listed in `denyRead` (at the
-  project root), and reach the network only through an allowlist (GitHub by default; bootstrap
-  adds the stack's package registries). The agent-file scan fails if the sandbox is turned off or
-  loosened.
+  project root), and can't retry outside the sandbox (`allowUnsandboxedCommands` is `false`).
+  Hosts on the allowlist (GitHub by default; bootstrap adds the stack's package registries) are
+  reached freely; any other host needs your approval. The agent-file scan fails if the sandbox is
+  turned off or loosened.
   On Linux and WSL2 it needs `bubblewrap` and `socat`; without them commands run unsandboxed unless
   you set `failIfUnavailable` (`docs/PRACTICES.md`, one-time setup). It covers Bash only: Claude's
   file tools, hooks and MCP servers run outside it, and the docs say it isn't a full security

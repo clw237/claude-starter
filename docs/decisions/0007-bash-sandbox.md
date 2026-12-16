@@ -27,10 +27,15 @@ Option 2.
   permission deny rules. `network.allowedDomains` lists `github.com` and `*.github.com`; bootstrap
   adds the stack's package registries.
 - Sandboxed commands still go through the regular permission prompts: `autoAllowBashIfSandboxed`
-  and `allowUnsandboxedCommands` stay off, and there are no `excludedCommands`.
+  stays off (its default) and there are no `excludedCommands`. `allowUnsandboxedCommands` defaults
+  to `true`, which lets Claude retry a blocked command outside the sandbox, so it is set to `false`.
+- A host not on `allowedDomains` isn't refused outright: in the default permission mode Claude Code
+  asks, and a yes allows it for the session. `strictAllowlist` would refuse it instead; we keep the
+  prompt so one-off needs don't require a settings change.
 - The permission rules from decision 0002, including the `deny` list, stay as a second layer: they
   also cover Claude's file tools, which the sandbox doesn't.
-- `scripts/scan_agent_files.py` fails if the sandbox is off or any of those escape hatches is set.
+- `scripts/scan_agent_files.py` fails if the sandbox is off, `allowUnsandboxedCommands` isn't
+  `false`, or `autoAllowBashIfSandboxed` or `excludedCommands` is set.
 - `failIfUnavailable` goes in each person's `~/.claude/settings.json`, not the committed file, so a
   machine without the sandbox can still open the project. `docs/PRACTICES.md` says how.
 - Agents get development or test credentials only. Deploying, deleting data and destructive
@@ -39,7 +44,8 @@ Option 2.
 ## Consequences
 - Linux and WSL2 users install `bubblewrap` and `socat`; macOS needs nothing; native Windows doesn't
   run the sandbox, so WSL2 is the way to get it.
-- Commands that need another host fail until the domain is added to `allowedDomains`. Adding one is
-  a reviewed change to `.claude/settings.json`, which asks first.
+- Commands that need another host prompt until the domain is added to `allowedDomains`. Adding one
+  is a reviewed change to `.claude/settings.json`, which asks first. In auto mode a classifier,
+  not a person, answers that prompt.
 - The sandbox covers Bash only. File tools, hooks and MCP servers run outside it, and Claude Code's
   docs say it isn't a full security boundary. A container or VM is the next step for full isolation.

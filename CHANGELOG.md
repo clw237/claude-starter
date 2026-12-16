@@ -17,7 +17,7 @@ Headings, in this order: Added, Changed, Fixed, Removed, Security, Development.
 - Fewer commits (decision 0005): `add-feature` commits once per reviewable unit with its changelog line, folds fixes in before the first push, and the `main` ruleset allows squash merges only.
 
 ### Security
-- Claude Code's Bash sandbox is on in `.claude/settings.json` (decision 0007): writes stay in the project, `.env` files can't be read, and network access is limited to listed domains. The agent-file scan fails if the sandbox is off or loosened. Agents get no production credentials.
+- Claude Code's Bash sandbox is on in `.claude/settings.json` (decision 0007): writes stay in the project, `.env` files can't be read, commands can't retry outside the sandbox, and hosts off the allowlist need approval. The agent-file scan fails if the sandbox is off or loosened. Agents get no production credentials.
 
 ## [1.0.0] - 2026-11-19
 ### Added
